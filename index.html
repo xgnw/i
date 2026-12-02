@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <title>GitHub 图床 - 图片上传与外链生成</title>
+    <meta name="keywords" content="GitHub图床,免费图床,图片外链,jsDelivr" />
+    <meta name="description" content="部署在 GitHub Pages 上的图床，图片存储在同一个仓库中。" />
+    <link rel="shortcut icon" href="./asset/image/favicon.png" />
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="./asset/css/notifyme.css" rel="stylesheet">
+    <link href="./asset/css/style.css" rel="stylesheet">
+    <link href="https://cdn.staticfile.org/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap-fileinput/5.5.2/css/fileinput.min.css" rel="stylesheet">
+    <link href="https://cdn.staticfile.org/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"
+                aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./index.html">上传</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./manage.html">管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./about.html">关于</a>
+                    </li>
+                </ul>
+                <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#settings-panel" aria-expanded="false" aria-controls="settings-panel">
+                    <i class="fas fa-gear"></i> 设置
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container kv-main">
+        <div class="page-header">
+            <h1>图片或视频上传</h1>&nbsp;每个文件最大&nbsp;5&nbsp;MB，每个请求最多&nbsp;100&nbsp;个文件。
+            图片保存在本仓库，由 GitHub Pages 直接对外提供。
+        </div>
+
+        <style>
+            #nr {
+                font-size: 20px;
+                margin: 0;
+                background: -webkit-linear-gradient(left,
+                        #ffffff,
+                        #ff0000 6.25%,
+                        #ff7d00 12.5%,
+                        #ffff00 18.75%,
+                        #00ff00 25%,
+                        #00ffff 31.25%,
+                        #0000ff 37.5%,
+                        #ff00ff 43.75%,
+                        #ffff00 50%,
+                        #ff0000 56.25%,
+                        #ff7d00 62.5%,
+                        #ffff00 68.75%,
+                        #00ff00 75%,
+                        #00ffff 81.25%,
+                        #0000ff 87.5%,
+                        #ff00ff 93.75%,
+                        #ffff00 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-size: 200% 100%;
+                animation: masked-animation 2s infinite linear;
+            }
+
+            @keyframes masked-animation {
+                0% {
+                    background-position: 0 0;
+                }
+
+                100% {
+                    background-position: -100%, 0;
+                }
+            }
+
+            .upload-item {
+                border: 1px solid #e5e7eb;
+                border-radius: 6px;
+                padding: 8px 10px;
+                margin-bottom: 8px;
+                background: #fff;
+            }
+
+            .upload-item .progress {
+                height: 6px;
+                margin-top: 6px;
+            }
+
+            .upload-item .status {
+                font-weight: 600;
+            }
+
+            .upload-item .status.ok {
+                color: #198754;
+            }
+
+            .upload-item .status.err {
+                color: #dc3545;
+            }
+        </style>
+
+        <div style="background-color:#ffffff;border-radius:100px;box-shadow:0px 0px 5px #0069ff;padding:0px;margin-top:0px;margin-bottom:1px;">
+            <marquee>
+                <b id="nr">公告：图片直接提交到本仓库，通过 GitHub Pages 访问。请勿上传违反法律法规的内容，每个文件最大 5 MB</b>
+            </marquee>
+        </div>
+
+        <!-- 设置面板 -->
+        <div class="collapse" id="settings-panel">
+            <div class="card mb-3 mt-2">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-key"></i> 上传设置</span>
+                    <span class="small text-muted">令牌仅保存在本机浏览器</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">仓库所有者</label>
+                            <input id="cfg-owner" class="form-control form-control-sm" placeholder="yourname">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">仓库名</label>
+                            <input id="cfg-repo" class="form-control form-control-sm" placeholder="img-host">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">分支</label>
+                            <input id="cfg-branch" class="form-control form-control-sm" placeholder="main">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">图片目录</label>
+                            <input id="cfg-path" class="form-control form-control-sm" placeholder="images">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button id="cfg-save" class="btn btn-primary btn-sm w-100" type="button">保存</button>
+                        </div>
+                    </div>
+                    <div class="row g-2 mt-1">
+                        <div class="col-md-10">
+                            <label class="form-label small mb-1">GitHub 令牌（fine-grained PAT）</label>
+                            <input id="cfg-token" type="password" class="form-control form-control-sm"
+                                placeholder="github_pat_xxxxxxxxxxxx" autocomplete="off">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button id="cfg-test" class="btn btn-outline-secondary btn-sm w-100" type="button">测试连接</button>
+                        </div>
+                    </div>
+                    <div id="cfg-status" class="small mt-2"></div>
+                    <div class="small text-muted mt-2">
+                        令牌只存在本机 localStorage，不会经过任何第三方服务器。建议用 fine-grained token，仅勾选这一个仓库，
+                        权限给 <code>Contents: Read and write</code>。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form enctype="multipart/form-data">
+            <div class="form-group" style="max-height: 2000px;">
+                <input id="file" type="file" multiple class="file" data-overwrite-initial="false"
+                    data-min-file-count="1" name="file" accept="image/*, video/*">
+            </div>
+        </form>
+
+        <div class="d-flex align-items-center gap-2 mt-2 mb-3">
+            <button id="start-upload" class="btn btn-info" type="button" disabled>
+                <i class="fas fa-cloud-upload-alt"></i> 开始上传
+            </button>
+            <span id="queue-hint" class="small text-muted"></span>
+        </div>
+
+        <div id="upload-queue"></div>
+
+        <div id="showurl" style="display: none; margin-top: 5px;">
+            <ul class="nav nav-tabs" id="navTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="imagedetail-tab" data-bs-toggle="tab"
+                        data-bs-target="#imagedetail-panel" type="button" role="tab" aria-controls="imagedetail-panel"
+                        aria-selected="true">URL</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="htmlcode-tab" data-bs-toggle="tab" data-bs-target="#htmlcode-panel"
+                        type="button" role="tab" aria-controls="htmlcode-panel" aria-selected="false">HTML</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="bbcode-tab" data-bs-toggle="tab" data-bs-target="#bbcode-panel"
+                        type="button" role="tab" aria-controls="bbcode-panel" aria-selected="false">BBCode</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="markdown-tab" data-bs-toggle="tab" data-bs-target="#markdown-panel"
+                        type="button" role="tab" aria-controls="markdown-panel" aria-selected="false">Markdown</button>
+                </li>
+            </ul>
+            <div id="navTabContent" class="tab-content" style="border:none;">
+                <div class="tab-pane fade show active" id="imagedetail-panel" role="tabpanel"
+                    aria-labelledby="imagedetail-tab">
+                    <fieldset>
+                        <div class="small text-muted mt-2">三个输入框依次是：Pages 直链 / GitHub raw / jsDelivr 加速</div>
+                        <table class="table table-bordered">
+                            <tbody id="imagedetail"></tbody>
+                        </table>
+                    </fieldset>
+                </div>
+                <div class="tab-pane fade" id="htmlcode-panel" role="tabpanel" aria-labelledby="htmlcode-tab">
+                    <fieldset>
+                        <div class="small text-muted mt-2">依次是：Pages 直链 / GitHub raw / jsDelivr 加速</div>
+                        <table class="table table-bordered">
+                            <tbody id="htmlcode"></tbody>
+                        </table>
+                    </fieldset>
+                </div>
+                <div class="tab-pane fade" id="bbcode-panel" role="tabpanel" aria-labelledby="bbcode-tab">
+                    <fieldset>
+                        <div class="small text-muted mt-2">依次是：Pages 直链 / GitHub raw / jsDelivr 加速</div>
+                        <table class="table table-bordered">
+                            <tbody id="bbcode"></tbody>
+                        </table>
+                    </fieldset>
+                </div>
+                <div class="tab-pane fade" id="markdown-panel" role="tabpanel" aria-labelledby="markdown-tab">
+                    <fieldset>
+                        <div class="small text-muted mt-2">依次是：Pages 直链 / GitHub raw / jsDelivr 加速</div>
+                        <table class="table table-bordered">
+                            <tbody id="markdown"></tbody>
+                        </table>
+                    </fieldset>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-footer"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <p class="text-muted">图片存储在本仓库，由 GitHub Pages 托管。请勿上传违反法律法规的内容。</p>
+        </div>
+    </footer>
+
+    <div id="lightbox-overlay" class="lightbox-overlay">
+        <img id="lightbox-image" class="lightbox-image" src="">
+    </div>
+
+    <script id="image-template" type="text/x-handlebars-template">
+        <tr>
+            <td class="image-code-cover">
+                <img class="lazy" onclick="showImage(this)" onload="DrawImage(this, 100, 100)" src="{{preview}}">
+            </td>
+            <td>
+                <div class="dlinput_container">
+                    <input class="form-control" type="text" onclick="this.select();" value="{{a}}">
+                    <div style="margin-top: 5px;"></div>
+                    <input class="form-control" type="text" onclick="this.select();" value="{{b}}">
+                    <div style="margin-top: 5px;"></div>
+                    <input class="form-control" type="text" onclick="this.select();" value="{{c}}">
+                </div>
+            </td>
+        </tr>
+    </script>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/js/bootstrap.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap-fileinput/5.5.2/js/fileinput.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap-fileinput/5.5.2/js/plugins/buffer.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap-fileinput/5.5.2/js/plugins/filetype.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap-fileinput/5.5.2/js/locales/zh.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap-fileinput/5.5.2/js/plugins/sortable.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap-fileinput/5.5.2/js/plugins/piexif.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/dompurify/3.0.2/purify.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/handlebars.js/4.7.7/handlebars.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery_lazyload/1.9.7/jquery.lazyload.min.js"></script>
+    <script src="./asset/js/gh-api.js"></script>
+    <script src="./asset/js/upload.js"></script>
+</body>
+
+</html>

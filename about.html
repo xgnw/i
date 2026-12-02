@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <title>关于</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <link rel="shortcut icon" href="./asset/image/favicon.png" />
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.staticfile.org/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="./asset/css/notifyme.css" rel="stylesheet">
+    <link href="./asset/css/style.css" rel="stylesheet">
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"
+                aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="./index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./index.html">上传</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./manage.html">管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./about.html">关于</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container kv-main">
+        <div class="page-header">
+            <h1>关于</h1>
+        </div>
+
+        <div class="about-txt">
+            <h2><i class="far fa-laugh-squint"></i> 这是什么</h2>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;一个完全跑在 GitHub 上的图床：网页由 GitHub Pages 托管，
+                图片直接提交进同一个仓库的 <code>images/</code> 目录，访问时由 GitHub Pages 或
+                jsDelivr 提供。没有服务器、没有数据库、没有第三方存储，成本为零。</p>
+        </div>
+
+        <div class="about-txt">
+            <h2><i class="far fa-key"></i> 令牌与隐私</h2>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;上传需要的 GitHub 令牌只保存在你自己浏览器的 localStorage 里，
+                请求由浏览器直接发往 <code>api.github.com</code>，不经过本站或任何中间服务器。
+                换一台设备、换一个浏览器都需要重新填写。</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;建议使用 fine-grained token，只授权这一个仓库，
+                权限仅勾选 <code>Contents: Read and write</code>，并设置合理的有效期。</p>
+        </div>
+
+        <div class="about-ban">
+            <h2><i class="far fa-angry"></i> 严禁</h2>
+            <ul>
+                <li>含有色情、暴力、宣扬恐怖主义的图片</li>
+                <li>侵犯版权、未经授权的图片</li>
+                <li>其他违反中华人民共和国法律的图片</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <p class="text-muted">图片存储在本仓库，由 GitHub Pages 托管。请勿上传违反法律法规的内容。</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/js/bootstrap.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+</body>
+
+</html>

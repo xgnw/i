@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <title>图片管理 - GitHub 图床</title>
+    <link rel="shortcut icon" href="./asset/image/favicon.png" />
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="./asset/css/notifyme.css" rel="stylesheet">
+    <link href="./asset/css/style.css" rel="stylesheet">
+    <link href="https://cdn.staticfile.org/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .thumb {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 4px;
+            background: #f3f4f6;
+        }
+
+        .link-cell input {
+            font-size: 12px;
+        }
+
+        .table > :not(caption) > * > * {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"
+                aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="./index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./index.html">上传</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./manage.html">管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./about.html">关于</a>
+                    </li>
+                </ul>
+                <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#settings-panel" aria-expanded="false" aria-controls="settings-panel">
+                    <i class="fas fa-gear"></i> 设置
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container kv-main">
+        <div class="page-header">
+            <h1>图片管理</h1>&nbsp;直接读取仓库里的文件，删除会真实删除 GitHub 上的文件。
+        </div>
+
+        <div class="collapse" id="settings-panel">
+            <div class="card mb-3 mt-2">
+                <div class="card-header"><i class="fas fa-key"></i> 仓库设置（与上传页共用同一份本机配置）</div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">仓库所有者</label>
+                            <input id="cfg-owner" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">仓库名</label>
+                            <input id="cfg-repo" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">分支</label>
+                            <input id="cfg-branch" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">图片目录</label>
+                            <input id="cfg-path" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button id="cfg-save" class="btn btn-primary btn-sm w-100" type="button">保存</button>
+                        </div>
+                    </div>
+                    <div class="row g-2 mt-1">
+                        <div class="col-md-10">
+                            <label class="form-label small mb-1">GitHub 令牌（需要 Contents 读写权限）</label>
+                            <input id="cfg-token" type="password" class="form-control form-control-sm"
+                                autocomplete="off">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button id="cfg-test" class="btn btn-outline-secondary btn-sm w-100"
+                                type="button">测试连接</button>
+                        </div>
+                    </div>
+                    <div id="cfg-status" class="small mt-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <button id="refresh" class="btn btn-primary">
+                <i class="fas fa-rotate"></i> 刷新列表
+            </button>
+            <span id="summary" class="small text-muted"></span>
+        </div>
+
+        <div id="alert-box"></div>
+
+        <div id="empty" class="text-center text-muted py-5" style="display:none;">
+            <p>还没有图片。先去<a href="./index.html">上传</a>几张吧。</p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="file-table" style="display:none;">
+                <thead>
+                    <tr>
+                        <th style="width:90px;">预览</th>
+                        <th>文件名</th>
+                        <th style="width:90px;">大小</th>
+                        <th style="width:40%;">链接</th>
+                        <th style="width:80px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="file-body"></tbody>
+            </table>
+        </div>
+
+        <div class="page-footer"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <p class="text-muted">图片存储在本仓库，由 GitHub Pages 托管。请勿上传违反法律法规的内容。</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/js/bootstrap.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+    <script src="./asset/js/gh-api.js"></script>
+    <script src="./asset/js/manage.js"></script>
+</body>
+
+</html>
